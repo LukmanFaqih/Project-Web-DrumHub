@@ -1,724 +1,731 @@
-<?php
-  session_start();
-  if ($_SESSION['nama']!="") {
 
-  }
-  else {
-    header ("Location: index.php");
-  }
+<?php
+session_start();
+
+if (!isset($_SESSION['nama']) || $_SESSION['nama'] == "") {
+    header("Location: index.php");
+    exit;
+}
+
+$namaPengguna = htmlspecialchars(
+    $_SESSION['nama'],
+    ENT_QUOTES,
+    'UTF-8'
+);
 ?>
 
 <!doctype html>
-<html lang="en">
-  <!--begin::Head-->
-  <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <title>AdminLTE v4 | Dashboard</title>
+<html lang="id">
 
-    <!--begin::Theme Init (prevents flash of incorrect theme on load, #6043)-->
-    <script>
-      (() => {
-        'use strict';
-        const root = document.documentElement;
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
 
-        // Applications with their own theming opt out of AdminLTE's color mode
-        // entirely, here as well as in the bundle.
-        if (root.getAttribute('data-lte-color-mode') === 'off') {
-          return;
+    <title>DrumHub | Halaman Dashboard</title>
+
+    <!-- Font -->
+    <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/@fontsource/source-sans-3@5.3.1/index.css"
+    >
+
+    <!-- OverlayScrollbars -->
+    <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.17.1/styles/overlayscrollbars.min.css"
+    >
+
+    <!-- Bootstrap Icons -->
+    <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css"
+    >
+
+    <!-- AdminLTE CSS -->
+    <link rel="stylesheet" href="adminlte.css">
+
+    <!-- Custom Dashboard Style -->
+    <style>
+        body {
+            font-family: 'Source Sans 3', sans-serif;
         }
 
-        const STORAGE_KEY = 'lte-theme';
-        let stored = null;
-        try {
-          stored = localStorage.getItem(STORAGE_KEY);
-        } catch {
-          // localStorage may be unavailable (private mode, sandboxed iframe).
+        .dashboard-hero {
+            background: linear-gradient(
+                120deg,
+                #172b4d,
+                #24577a,
+                #267b87
+            );
+            color: white;
+            border-radius: 16px;
+            padding: 32px;
+            position: relative;
+            overflow: hidden;
         }
-        // Mirror the precedence in color-mode.ts: the visitor's stored choice
-        // wins, then a theme this page declared itself, then the OS preference.
-        const authored = root.getAttribute('data-bs-theme');
-        let resolved = 'light';
-        if (stored === 'dark' || stored === 'light') {
-          resolved = stored;
-        } else if (authored === 'dark' || authored === 'light') {
-          resolved = authored;
-        } else if (globalThis.matchMedia('(prefers-color-scheme: dark)').matches) {
-          resolved = 'dark';
+
+        .dashboard-hero::after {
+            content: "";
+            position: absolute;
+            width: 250px;
+            height: 250px;
+            background: rgba(255,255,255,0.07);
+            border-radius: 50%;
+            right: -65px;
+            top: -100px;
         }
-        root.setAttribute('data-bs-theme', resolved);
-        root.style.colorScheme = resolved;
-        // Flag values computed here, so the bundle does not mistake them for a
-        // theme the page declared and stop following the OS preference.
-        if (resolved !== authored) {
-          root.setAttribute('data-lte-theme-resolved', '');
+
+        .dashboard-hero h2 {
+            font-weight: 700;
+            font-size: 29px;
         }
-      })();
-    </script>
-    <!--end::Theme Init-->
 
-    <!--begin::Accessibility Meta Tags-->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-    <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#007bff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)" />
-    <!--end::Accessibility Meta Tags-->
+        .dashboard-hero p {
+            color: rgba(255,255,255,0.8);
+            max-width: 570px;
+        }
 
-    <!--begin::Primary Meta Tags-->
-    <meta name="title" content="AdminLTE v4 | Dashboard" />
-    <meta name="author" content="ColorlibHQ" />
-    <meta
-      name="description"
-      content="AdminLTE is a free Bootstrap 5 admin dashboard template with almost 50 example pages, built with vanilla JS and designed with accessibility in mind."
-    />
-    <meta
-      name="keywords"
-      content="bootstrap 5, bootstrap, bootstrap 5 admin dashboard, bootstrap 5 dashboard, bootstrap 5 charts, bootstrap 5 calendar, bootstrap 5 datepicker, bootstrap 5 tables, bootstrap 5 datatable, vanilla js datatable, colorlibhq, colorlibhq dashboard, colorlibhq admin dashboard, accessible admin panel"
-    />
-    <!--end::Primary Meta Tags-->
+        .dashboard-hero .btn {
+            border-radius: 8px;
+            font-weight: 600;
+        }
 
-    <!--begin::Accessibility Features-->
-    <!-- Skip links will be dynamically added by accessibility.js -->
-    <meta name="supported-color-schemes" content="light dark" />
-    <link rel="preload" href="./css/adminlte.css" as="style" />
-    <!--end::Accessibility Features-->
+        .dashboard-stat {
+            border: none;
+            border-radius: 13px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+            height: 100%;
+        }
 
-    <!--begin::Fonts-->
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/@fontsource/source-sans-3@5.3.1/index.css"
-      integrity="sha256-VzMk9RVNVApO0cXfOO7il3dD8OPyu0aDyyLDd8EEGk8="
-      crossorigin="anonymous"
-      media="print"
-      onload="this.media = 'all'"
-    />
-    <!--end::Fonts-->
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
 
-    <!--begin::Third Party Plugin(OverlayScrollbars)-->
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.17.1/styles/overlayscrollbars.min.css"
-      crossorigin="anonymous"
-    />
-    <!--end::Third Party Plugin(OverlayScrollbars)-->
+        .stat-number {
+            font-size: 28px;
+            font-weight: 700;
+            margin-top: 12px;
+            margin-bottom: 0;
+        }
 
-    <!--begin::Third Party Plugin(Bootstrap Icons)-->
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css"
-      crossorigin="anonymous"
-    />
-    <!--end::Third Party Plugin(Bootstrap Icons)-->
+        .stat-label {
+            color: #78818c;
+            font-size: 14px;
+        }
 
-    <!--begin::Required Plugin(AdminLTE)-->
-    <link rel="stylesheet" href="adminlte.css" />
-    <!--end::Required Plugin(AdminLTE)-->
+        .dashboard-section {
+            font-size: 19px;
+            font-weight: 700;
+            margin-bottom: 17px;
+        }
 
-    <!-- jsvectormap -->
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/jsvectormap@1.7.0/dist/jsvectormap.min.css"
-      integrity="sha256-Zshqz6X+Rs2Rf5sPtiSba+rwLBL1ZTyLBppbYOstR9M="
-      crossorigin="anonymous"
-    />
-  </head>
-  <!--end::Head-->
-  <!--begin::Body-->
-  <body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
-    <!--begin::App Wrapper-->
-    <div class="app-wrapper">
-      <!--begin::Header-->
-      <?php
-        include('header.php');
-      ?>
-      <!--end::Header-->
-      <!--begin::Sidebar-->
-        <?php
-          include('sidebar.php');
-        ?>
-      <!--end::Sidebar-->
-      <!--begin::App Main-->
-      <main class="app-main">
-        <!--begin::App Content Header-->
+        .quick-card {
+            border: 1px solid #e9ecef;
+            border-radius: 12px;
+            padding: 20px;
+            height: 100%;
+            display: block;
+            text-decoration: none;
+            color: inherit;
+            transition: 0.2s ease;
+            background: var(--bs-body-bg);
+        }
+
+        .quick-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 5px 18px rgba(0,0,0,0.08);
+            color: inherit;
+        }
+
+        .quick-icon {
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 11px;
+            font-size: 21px;
+            margin-bottom: 14px;
+        }
+
+        .quick-card h6 {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .quick-card p {
+            font-size: 13px;
+            color: #78818c;
+            margin-bottom: 0;
+        }
+
+        .dashboard-panel {
+            border: none;
+            border-radius: 13px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+            height: 100%;
+        }
+
+        .step-item {
+            display: flex;
+            gap: 13px;
+            margin-bottom: 21px;
+        }
+
+        .step-number {
+            width: 32px;
+            height: 32px;
+            min-width: 32px;
+            background: #eaf2ff;
+            color: #2873c8;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        .step-item h6 {
+            font-weight: 700;
+            margin-bottom: 3px;
+        }
+
+        .step-item p {
+            color: #78818c;
+            font-size: 13px;
+            margin-bottom: 0;
+        }
+
+        .empty-state {
+            padding: 30px 15px;
+            text-align: center;
+            color: #89919b;
+        }
+
+        .empty-state i {
+            font-size: 35px;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 576px) {
+            .dashboard-hero {
+                padding: 24px;
+            }
+
+            .dashboard-hero h2 {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+
+<div class="app-wrapper">
+
+    <!-- Header -->
+    <?php include('header.php'); ?>
+
+    <!-- Sidebar -->
+    <?php include('sidebar.php'); ?>
+
+    <!-- Main Content -->
+    <main class="app-main">
+
+        <!-- Page Header -->
         <div class="app-content-header">
-          <!--begin::Container-->
-          <div class="container-fluid">
-            <!--begin::Row-->
-            <div class="row">
-              <div class="col-sm-6">
-                <h1 class="mb-0 fs-3">Dashboard</h1>
-              </div>
-              <div class="col-sm-6">
-                <nav aria-label="breadcrumb">
-                  <ol class="breadcrumb float-sm-end">
-                    <li class="breadcrumb-item"><a href="#">Home</a></li>
-                    <li class="breadcrumb-item active" aria-current="page">Dashboard</li>
-                  </ol>
-                </nav>
-              </div>
+            <div class="container-fluid">
+                <div class="row align-items-center">
+                    <div class="col-sm-6">
+                        <h1 class="mb-0 fs-3 fw-bold">Dashboard</h1>
+                        <p class="text-secondary mb-0">
+                            Ringkasan informasi peminjaman alat drumband.
+                        </p>
+                    </div>
+
+                    <div class="col-sm-6">
+                        <ol class="breadcrumb float-sm-end">
+                            <li class="breadcrumb-item active">
+                                Home
+                            </li>
+                            <li class="breadcrumb-item active">
+                                Dashboard
+                            </li>
+                        </ol>
+                    </div>
+                </div>
             </div>
-            <!--end::Row-->
-          </div>
-          <!--end::Container-->
         </div>
-        <!--end::App Content Header-->
-        <!--begin::App Content-->
+
+        <!-- Dashboard Content -->
         <div class="app-content">
-          <!--begin::Container-->
-          <div class="container-fluid">
-            <!--begin::Row-->
-            <div class="row">
-              <!--begin::Col-->
-              <div class="col-lg-3 col-6">
-                <!--begin::Small Box Widget 1-->
-                <div class="small-box text-bg-primary">
-                  <div class="inner">
-                    <h3>150</h3>
+            <div class="container-fluid">
 
-                    <p>New Orders</p>
-                  </div>
-                  <svg
-                    class="small-box-icon"
-                    fill="currentColor"
-                    viewBox="0 0 24 24"
-                    xmlns="http://www.w3.org/2000/svg"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M2.25 2.25a.75.75 0 000 1.5h1.386c.17 0 .318.114.362.278l2.558 9.592a3.752 3.752 0 00-2.806 3.63c0 .414.336.75.75.75h15.75a.75.75 0 000-1.5H5.378A2.25 2.25 0 017.5 15h11.218a.75.75 0 00.674-.421 60.358 60.358 0 002.96-7.228.75.75 0 00-.525-.965A60.864 60.864 0 005.68 4.509l-.232-.867A1.875 1.875 0 003.636 2.25H2.25zM3.75 20.25a1.5 1.5 0 113 0 1.5 1.5 0 01-3 0zM16.5 20.25a1.5 1.5 0 113 0 1.5 1.5 0 01-3 0z"
-                    ></path>
-                  </svg>
-                  <a
-                    href="#"
-                    class="small-box-footer link-light link-underline-opacity-0 link-underline-opacity-50-hover"
-                  >
-                    More info <i class="bi bi-link-45deg"></i>
-                  </a>
-                </div>
-                <!--end::Small Box Widget 1-->
-              </div>
-              <!--end::Col-->
-              <div class="col-lg-3 col-6">
-                <!--begin::Small Box Widget 2-->
-                <div class="small-box text-bg-success">
-                  <div class="inner">
-                    <h3>53<sup class="fs-5">%</sup></h3>
+                <!-- Welcome Banner -->
+                <div class="dashboard-hero mb-4">
 
-                    <p>Bounce Rate</p>
-                  </div>
-                  <svg
-                    class="small-box-icon"
-                    fill="currentColor"
-                    viewBox="0 0 24 24"
-                    xmlns="http://www.w3.org/2000/svg"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M18.375 2.25c-1.035 0-1.875.84-1.875 1.875v15.75c0 1.035.84 1.875 1.875 1.875h.75c1.035 0 1.875-.84 1.875-1.875V4.125c0-1.036-.84-1.875-1.875-1.875h-.75zM9.75 8.625c0-1.036.84-1.875 1.875-1.875h.75c1.036 0 1.875.84 1.875 1.875v11.25c0 1.035-.84 1.875-1.875 1.875h-.75a1.875 1.875 0 01-1.875-1.875V8.625zM3 13.125c0-1.036.84-1.875 1.875-1.875h.75c1.036 0 1.875.84 1.875 1.875v6.75c0 1.035-.84 1.875-1.875 1.875h-.75A1.875 1.875 0 013 19.875v-6.75z"
-                    ></path>
-                  </svg>
-                  <a
-                    href="#"
-                    class="small-box-footer link-light link-underline-opacity-0 link-underline-opacity-50-hover"
-                  >
-                    More info <i class="bi bi-link-45deg"></i>
-                  </a>
-                </div>
-                <!--end::Small Box Widget 2-->
-              </div>
-              <!--end::Col-->
-              <div class="col-lg-3 col-6">
-                <!--begin::Small Box Widget 3-->
-                <div class="small-box text-bg-warning">
-                  <div class="inner">
-                    <h3>44</h3>
+                    <h2>
+                        Selamat Datang, <?php echo $namaPengguna; ?>!
+                    </h2>
 
-                    <p>User Registrations</p>
-                  </div>
-                  <svg
-                    class="small-box-icon"
-                    fill="currentColor"
-                    viewBox="0 0 24 24"
-                    xmlns="http://www.w3.org/2000/svg"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M6.25 6.375a4.125 4.125 0 118.25 0 4.125 4.125 0 01-8.25 0zM3.25 19.125a7.125 7.125 0 0114.25 0v.003l-.001.119a.75.75 0 01-.363.63 13.067 13.067 0 01-6.761 1.873c-2.472 0-4.786-.684-6.76-1.873a.75.75 0 01-.364-.63l-.001-.122zM19.75 7.5a.75.75 0 00-1.5 0v2.25H16a.75.75 0 000 1.5h2.25v2.25a.75.75 0 001.5 0v-2.25H22a.75.75 0 000-1.5h-2.25V7.5z"
-                    ></path>
-                  </svg>
-                  <a
-                    href="#"
-                    class="small-box-footer link-dark link-underline-opacity-0 link-underline-opacity-50-hover"
-                  >
-                    More info <i class="bi bi-link-45deg"></i>
-                  </a>
-                </div>
-                <!--end::Small Box Widget 3-->
-              </div>
-              <!--end::Col-->
-              <div class="col-lg-3 col-6">
-                <!--begin::Small Box Widget 4-->
-                <div class="small-box text-bg-danger">
-                  <div class="inner">
-                    <h3>65</h3>
+                    <p class="mt-2 mb-4">
+                        Selamat datang di DrumHub, sistem informasi
+                        peminjaman dan pengelolaan alat drumband.
+                        Temukan alat yang dibutuhkan dan lakukan
+                        peminjaman dengan mudah melalui satu platform.
+                    </p>
 
-                    <p>Unique Visitors</p>
-                  </div>
-                  <svg
-                    class="small-box-icon"
-                    fill="currentColor"
-                    viewBox="0 0 24 24"
-                    xmlns="http://www.w3.org/2000/svg"
-                    aria-hidden="true"
-                  >
-                    <path
-                      clip-rule="evenodd"
-                      fill-rule="evenodd"
-                      d="M2.25 13.5a8.25 8.25 0 018.25-8.25.75.75 0 01.75.75v6.75H18a.75.75 0 01.75.75 8.25 8.25 0 01-16.5 0z"
-                    ></path>
-                    <path
-                      clip-rule="evenodd"
-                      fill-rule="evenodd"
-                      d="M12.75 3a.75.75 0 01.75-.75 8.25 8.25 0 018.25 8.25.75.75 0 01-.75.75h-7.5a.75.75 0 01-.75-.75V3z"
-                    ></path>
-                  </svg>
-                  <a
-                    href="#"
-                    class="small-box-footer link-light link-underline-opacity-0 link-underline-opacity-50-hover"
-                  >
-                    More info <i class="bi bi-link-45deg"></i>
-                  </a>
+                    <div class="d-flex flex-wrap gap-2">
+
+                        <a href="alat.php" class="btn btn-light">
+                            <i class="bi bi-music-note-list me-1"></i>
+                            Lihat Daftar Alat
+                        </a>
+
+                        <a href="formPeminjaman.php"
+                           class="btn btn-outline-light">
+                            <i class="bi bi-plus-circle me-1"></i>
+                            Ajukan Peminjaman
+                        </a>
+
+                    </div>
                 </div>
-                <!--end::Small Box Widget 4-->
-              </div>
-              <!--end::Col-->
+
+
+                <!-- Statistic Cards -->
+                <h5 class="dashboard-section">
+                    Ringkasan Informasi
+                </h5>
+
+                <div class="row g-3 mb-4">
+
+                    <!-- Total Alat -->
+                    <div class="col-xl-3 col-md-6 col-12">
+                        <div class="card dashboard-stat">
+                            <div class="card-body">
+
+                                <div class="d-flex justify-content-between align-items-center">
+
+                                    <div>
+                                        <span class="stat-label">
+                                            Total Alat
+                                        </span>
+
+                                        <h3 class="stat-number">—</h3>
+                                    </div>
+
+                                    <div class="stat-icon"
+                                         style="background:#eaf2ff;color:#2873c8;">
+                                        <i class="bi bi-music-note-list"></i>
+                                    </div>
+
+                                </div>
+
+                                <small class="text-secondary">
+                                    Jumlah inventaris alat
+                                </small>
+
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <!-- Alat Tersedia -->
+                    <div class="col-xl-3 col-md-6 col-12">
+                        <div class="card dashboard-stat">
+                            <div class="card-body">
+
+                                <div class="d-flex justify-content-between align-items-center">
+
+                                    <div>
+                                        <span class="stat-label">
+                                            Alat Tersedia
+                                        </span>
+
+                                        <h3 class="stat-number">—</h3>
+                                    </div>
+
+                                    <div class="stat-icon"
+                                         style="background:#e7f7ef;color:#198754;">
+                                        <i class="bi bi-check-circle"></i>
+                                    </div>
+
+                                </div>
+
+                                <small class="text-secondary">
+                                    Alat siap dipinjam
+                                </small>
+
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <!-- Menunggu Persetujuan -->
+                    <div class="col-xl-3 col-md-6 col-12">
+                        <div class="card dashboard-stat">
+                            <div class="card-body">
+
+                                <div class="d-flex justify-content-between align-items-center">
+
+                                    <div>
+                                        <span class="stat-label">
+                                            Menunggu Persetujuan
+                                        </span>
+
+                                        <h3 class="stat-number">—</h3>
+                                    </div>
+
+                                    <div class="stat-icon"
+                                         style="background:#fff4df;color:#e09b20;">
+                                        <i class="bi bi-clock-history"></i>
+                                    </div>
+
+                                </div>
+
+                                <small class="text-secondary">
+                                    Pengajuan peminjaman
+                                </small>
+
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <!-- Sedang Dipinjam -->
+                    <div class="col-xl-3 col-md-6 col-12">
+                        <div class="card dashboard-stat">
+                            <div class="card-body">
+
+                                <div class="d-flex justify-content-between align-items-center">
+
+                                    <div>
+                                        <span class="stat-label">
+                                            Sedang Dipinjam
+                                        </span>
+
+                                        <h3 class="stat-number">—</h3>
+                                    </div>
+
+                                    <div class="stat-icon"
+                                         style="background:#f0eaff;color:#7952b3;">
+                                        <i class="bi bi-clipboard-check"></i>
+                                    </div>
+
+                                </div>
+
+                                <small class="text-secondary">
+                                    Peminjaman berlangsung
+                                </small>
+
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <!-- Quick Access -->
+                <h5 class="dashboard-section">
+                    Akses Cepat
+                </h5>
+
+                <div class="row g-3 mb-4">
+
+                    <div class="col-lg-3 col-md-6 col-12">
+                        <a href="alat.php" class="quick-card">
+
+                            <div class="quick-icon"
+                                 style="background:#eaf2ff;color:#2873c8;">
+                                <i class="bi bi-music-note-list"></i>
+                            </div>
+
+                            <h6>Daftar Alat</h6>
+
+                            <p>
+                                Lihat informasi dan ketersediaan
+                                alat drumband.
+                            </p>
+
+                        </a>
+                    </div>
+
+
+                    <div class="col-lg-3 col-md-6 col-12">
+                        <a href="formPeminjaman.php" class="quick-card">
+
+                            <div class="quick-icon"
+                                 style="background:#e7f7ef;color:#198754;">
+                                <i class="bi bi-file-earmark-plus"></i>
+                            </div>
+
+                            <h6>Form Peminjaman</h6>
+
+                            <p>
+                                Isi formulir untuk mengajukan
+                                peminjaman alat.
+                            </p>
+
+                        </a>
+                    </div>
+
+
+                    <div class="col-lg-3 col-md-6 col-12">
+                        <a href="peminjaman.php" class="quick-card">
+
+                            <div class="quick-icon"
+                                 style="background:#fff4df;color:#e09b20;">
+                                <i class="bi bi-clipboard-check"></i>
+                            </div>
+
+                            <h6>Riwayat Peminjaman</h6>
+
+                            <p>
+                                Lihat daftar dan informasi
+                                peminjaman alat.
+                            </p>
+
+                        </a>
+                    </div>
+
+
+                    <div class="col-lg-3 col-md-6 col-12">
+                        <a href="sop.php" class="quick-card">
+
+                            <div class="quick-icon"
+                                 style="background:#f0eaff;color:#7952b3;">
+                                <i class="bi bi-journal-text"></i>
+                            </div>
+
+                            <h6>SOP Peminjaman</h6>
+
+                            <p>
+                                Pelajari prosedur dan ketentuan
+                                peminjaman alat.
+                            </p>
+
+                        </a>
+                    </div>
+
+                </div>
+
+
+                <!-- Bottom Section -->
+                <div class="row g-3 mb-4">
+
+                    <!-- Latest Activities -->
+                    <div class="col-lg-7">
+
+                        <div class="card dashboard-panel">
+
+                            <div class="card-header bg-transparent py-3">
+                                <h5 class="mb-0 fw-bold">
+                                    <i class="bi bi-clock-history me-2"></i>
+                                    Aktivitas Peminjaman
+                                </h5>
+                            </div>
+
+                            <div class="card-body p-0">
+
+                                <div class="empty-state">
+
+                                    <i class="bi bi-inbox"></i>
+
+                                    <h6 class="fw-bold">
+                                        Belum Ada Aktivitas
+                                    </h6>
+
+                                    <p class="mb-3">
+                                        Informasi peminjaman terbaru
+                                        akan ditampilkan di sini.
+                                    </p>
+
+                                    <a href="peminjaman.php"
+                                       class="btn btn-sm btn-outline-primary">
+                                        Lihat Peminjaman
+                                    </a>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Borrowing Guide -->
+                    <div class="col-lg-5">
+
+                        <div class="card dashboard-panel">
+
+                            <div class="card-header bg-transparent py-3">
+                                <h5 class="mb-0 fw-bold">
+                                    <i class="bi bi-list-check me-2"></i>
+                                    Alur Peminjaman
+                                </h5>
+                            </div>
+
+                            <div class="card-body">
+
+                                <div class="step-item">
+
+                                    <div class="step-number">1</div>
+
+                                    <div>
+                                        <h6>Pilih Alat</h6>
+                                        <p>
+                                            Periksa daftar dan
+                                            ketersediaan alat.
+                                        </p>
+                                    </div>
+
+                                </div>
+
+
+                                <div class="step-item">
+
+                                    <div class="step-number">2</div>
+
+                                    <div>
+                                        <h6>Isi Formulir</h6>
+                                        <p>
+                                            Lengkapi data dan
+                                            kebutuhan peminjaman.
+                                        </p>
+                                    </div>
+
+                                </div>
+
+
+                                <div class="step-item">
+
+                                    <div class="step-number">3</div>
+
+                                    <div>
+                                        <h6>Persetujuan</h6>
+                                        <p>
+                                            Tunggu verifikasi dari
+                                            petugas.
+                                        </p>
+                                    </div>
+
+                                </div>
+
+
+                                <div class="step-item mb-0">
+
+                                    <div class="step-number">4</div>
+
+                                    <div>
+                                        <h6>Pengembalian</h6>
+                                        <p>
+                                            Kembalikan alat sesuai
+                                            jadwal dan ketentuan.
+                                        </p>
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <div class="card-footer bg-transparent">
+
+                                <a href="sop.php"
+                                   class="btn btn-outline-primary btn-sm w-100">
+
+                                    <i class="bi bi-book me-1"></i>
+                                    Baca SOP Peminjaman
+
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Important Information -->
+                <div class="alert alert-info d-flex align-items-start gap-3">
+
+                    <i class="bi bi-info-circle-fill fs-4"></i>
+
+                    <div>
+                        <strong>Informasi Penting</strong>
+
+                        <p class="mb-0">
+                            Sebelum mengajukan peminjaman, pastikan
+                            alat yang dipilih tersedia dan baca SOP
+                            peminjaman agar proses berjalan dengan baik.
+                        </p>
+                    </div>
+
+                </div>
+
             </div>
-            <!--end::Row-->
-            <!--begin::Row-->
-            <div class="card-body p-0">
-                    <table class="table" role="table">
-                      <thead>
-                        <tr>
-                          <th style="width: 10px" scope="col">#</th>
-                          <th scope="col">Task</th>
-                          <th scope="col">Progress</th>
-                          <th style="width: 40px" scope="col">Label</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr class="align-middle">
-                          <td>1.</td>
-                          <td>Update software</td>
-                          <td>
-                            <div class="progress progress-xs">
-                              <div class="progress-bar progress-bar-danger" style="width: 55%"></div>
-                            </div>
-                          </td>
-                          <td><span class="badge text-bg-danger">55%</span></td>
-                        </tr>
-                        <tr class="align-middle">
-                          <td>2.</td>
-                          <td>Clean database</td>
-                          <td>
-                            <div class="progress progress-xs">
-                              <div class="progress-bar text-bg-warning" style="width: 70%"></div>
-                            </div>
-                          </td>
-                          <td>
-                            <span class="badge text-bg-warning">70%</span>
-                          </td>
-                        </tr>
-                        <tr class="align-middle">
-                          <td>3.</td>
-                          <td>Cron job running</td>
-                          <td>
-                            <div class="progress progress-xs progress-striped active">
-                              <div class="progress-bar text-bg-primary" style="width: 30%"></div>
-                            </div>
-                          </td>
-                          <td>
-                            <span class="badge text-bg-primary">30%</span>
-                          </td>
-                        </tr>
-                        <tr class="align-middle">
-                          <td>4.</td>
-                          <td>Fix and squish bugs</td>
-                          <td>
-                            <div class="progress progress-xs progress-striped active">
-                              <div class="progress-bar text-bg-success" style="width: 90%"></div>
-                            </div>
-                          </td>
-                          <td>
-                            <span class="badge text-bg-success">90%</span>
-                          </td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-            <!-- /.row (main row) -->
-          </div>
-          <!--end::Container-->
         </div>
-        <!--end::App Content-->
-      </main>
-      <!--end::App Main-->
-      <!--begin::Footer-->
-      <?php
-        include('footer.php');
-      ?>
-      <!--end::Footer-->
-    </div>
-    <!--end::App Wrapper-->
-    <!--begin::Script-->
-    <!--begin::Third Party Plugin(OverlayScrollbars)-->
-    <script
-      src="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.17.1/browser/overlayscrollbars.browser.es6.min.js"
-      crossorigin="anonymous"
-    ></script>
-    <!--end::Third Party Plugin(OverlayScrollbars)--><!--begin::Required Plugin(popperjs for Bootstrap 5)-->
-    <script
-      src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"
-      crossorigin="anonymous"
-    ></script>
-    <!--end::Required Plugin(popperjs for Bootstrap 5)--><!--begin::Required Plugin(Bootstrap 5)-->
-    <script
-      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.min.js"
-      crossorigin="anonymous"
-    ></script>
-    <!--end::Required Plugin(Bootstrap 5)--><!--begin::Required Plugin(AdminLTE)-->
-    <script src="./js/adminlte.js"></script>
-    <!--end::Required Plugin(AdminLTE)-->
-    <!--begin::OverlayScrollbars Configure-->
-    <script>
-      const SELECTOR_SIDEBAR_WRAPPER = '.sidebar-wrapper';
-      const Default = {
-        scrollbarTheme: 'os-theme-light',
-        scrollbarAutoHide: 'leave',
-        scrollbarClickScroll: true,
-      };
-      document.addEventListener('DOMContentLoaded', function () {
-        const sidebarWrapper = document.querySelector(SELECTOR_SIDEBAR_WRAPPER);
 
-        // Disable OverlayScrollbars on mobile devices to prevent touch interference
-        const isMobile = window.innerWidth <= 992;
+    </main>
 
-        if (
-          sidebarWrapper &&
-          globalThis.OverlayScrollbarsGlobal?.OverlayScrollbars !== undefined &&
-          !isMobile
-        ) {
-          OverlayScrollbarsGlobal.OverlayScrollbars(sidebarWrapper, {
-            scrollbars: {
-              theme: Default.scrollbarTheme,
-              autoHide: Default.scrollbarAutoHide,
-              clickScroll: Default.scrollbarClickScroll,
-            },
-          });
-        }
-      });
-    </script>
-    <!--end::OverlayScrollbars Configure-->
+    <!-- Footer -->
+    <?php include('footer.php'); ?>
 
-    <!--begin::Color Mode Toggle-->
-    <!-- The light/dark/auto switcher ships in adminlte.js as the ColorMode
-     module (since 4.1) — no page script needed. Only the no-flash snippet
-     in <head> stays inline, because it must run before first paint. -->
-    <!--end::Color Mode Toggle-->
+</div>
 
-    <!-- OPTIONAL SCRIPTS -->
 
-    <!-- sortablejs -->
-    <script
-      src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.7/Sortable.min.js"
-      crossorigin="anonymous"
-    ></script>
+<!-- Required JavaScript -->
 
-    <!-- sortablejs -->
-    <script>
-      new Sortable(document.querySelector('.connectedSortable'), {
-        group: 'shared',
-        handle: '.card-header',
-      });
+<!-- OverlayScrollbars -->
+<script src="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.17.1/browser/overlayscrollbars.browser.es6.min.js"></script>
 
-      const cardHeaders = document.querySelectorAll('.connectedSortable .card-header');
-      cardHeaders.forEach((cardHeader) => {
-        cardHeader.style.cursor = 'move';
-      });
-    </script>
+<!-- Popper -->
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
 
-    <!-- Chart.js + AdminLTE chart theme -->
-    <!--begin::Third Party Plugin(Chart.js)-->
-    <script
-      src="https://cdn.jsdelivr.net/npm/chart.js@4.6.2/dist/chart.umd.min.js"
-      integrity="sha256-PyiPTyaILCa1iTH7WGqbTzA3C13jjWncAFsL0FsI4RM="
-      crossorigin="anonymous"
-    ></script>
-    <!--end::Third Party Plugin(Chart.js)-->
-    <!--begin::Chart.js theme preset-->
-    <script>
-      // Styles every Chart.js chart on the page from AdminLTE's CSS variables —
-      // font, text, gridlines, tooltip and legend — and keeps them in step with the
-      // colour mode (ColorMode, the OS in auto mode, or your own code) and with
-      // `dir="rtl"`. Canvas can't read CSS, so the values are resolved here and
-      // re-applied to every chart whenever <html data-bs-theme> or dir changes.
-      (() => {
-        'use strict';
-        const { Chart } = globalThis;
-        if (!Chart) {
-          return;
-        }
+<!-- Bootstrap -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.min.js"></script>
 
-        const root = document.documentElement;
-        const cssVar = (name, fallback = '') =>
-          getComputedStyle(root).getPropertyValue(name).trim() || fallback;
+<!-- AdminLTE -->
+<script src="./js/adminlte.js"></script>
 
-        // "#0d6efd" (or "#06f") + 0.3 -> "rgba(13, 110, 253, 0.3)"; anything else is returned as is.
-        const alpha = (color, opacity) => {
-          let hex = String(color).trim().replace(/^#/, '');
-          if (!/^[\da-f]{3}([\da-f]{3})?$/i.test(hex)) {
-            return color;
-          }
+<!-- OverlayScrollbars Configuration -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
 
-          if (hex.length === 3) {
-            hex = [...hex].map((c) => c + c).join('');
-          }
+    const sidebarWrapper = document.querySelector('.sidebar-wrapper');
 
-          const [r, g, b] = [0, 2, 4].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
-          return `rgba(${r}, ${g}, ${b}, ${opacity})`;
-        };
+    const isMobile = window.innerWidth <= 992;
 
-        // Scriptable backgroundColor for area charts: the line colour fading to transparent.
-        const areaFill =
-          (color, from = 0.35, to = 0) =>
-          (context) => {
-            const { ctx, chartArea } = context.chart;
-            if (!chartArea) {
-              return alpha(color, from);
-            }
+    if (
+        sidebarWrapper &&
+        !isMobile &&
+        globalThis.OverlayScrollbarsGlobal?.OverlayScrollbars
+    ) {
 
-            const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
-            gradient.addColorStop(0, alpha(color, from));
-            gradient.addColorStop(1, alpha(color, to));
-            return gradient;
-          };
-
-        // The theme colours currently in Chart.defaults.
-        let applied = [];
-
-        const apply = () => {
-          const text = cssVar('--bs-secondary-color', '#6c757d');
-          const body = cssVar('--bs-body-color', '#212529');
-          const surface = cssVar('--bs-body-bg', '#fff');
-          const grid = `rgba(${cssVar('--bs-emphasis-color-rgb', '0, 0, 0')}, 0.08)`;
-          const rtl = root.getAttribute('dir') === 'rtl';
-          const d = Chart.defaults;
-          applied = [text, grid];
-
-          d.font.family = cssVar('--bs-body-font-family', d.font.family);
-          d.font.size = 12;
-          d.color = text;
-          d.borderColor = grid;
-          d.maintainAspectRatio = false;
-
-          d.scale.grid.color = grid;
-          d.scale.border.color = grid;
-          d.scale.ticks.padding = 8;
-          // Value axes float, category axes keep only their baseline.
-          d.set('scales.linear', { border: { display: false } });
-          d.set('scales.category', { grid: { display: false } });
-
-          d.elements.line.borderWidth = 2;
-          d.elements.point.radius = 0;
-          d.elements.point.hoverRadius = 5;
-          d.elements.point.hitRadius = 8;
-          d.elements.point.hoverBorderWidth = 2;
-          d.elements.point.borderColor = surface;
-          d.elements.bar.borderRadius = 4;
-          d.elements.arc.borderColor = surface;
-          d.elements.arc.borderWidth = 2;
-
-          const { legend, tooltip } = d.plugins;
-          legend.position = 'bottom';
-          legend.rtl = rtl;
-          Object.assign(legend.labels, {
-            color: body,
-            usePointStyle: true,
-            pointStyle: 'circle',
-            boxWidth: 8,
-            boxHeight: 8,
-            padding: 16,
-          });
-
-          Object.assign(tooltip, {
-            rtl,
-            backgroundColor: surface,
-            borderColor: cssVar('--bs-border-color', '#dee2e6'),
-            borderWidth: 1,
-            titleColor: cssVar('--bs-emphasis-color', '#000'),
-            bodyColor: body,
-            titleFont: { weight: '600' },
-            padding: 10,
-            cornerRadius: 6,
-            caretSize: 5,
-            boxPadding: 4,
-            usePointStyle: true,
-          });
-
-          // Line and bar charts share one tooltip per x value, like a dashboard should.
-          for (const type of ['line', 'bar']) {
-            Chart.overrides[type].interaction = { mode: 'index', intersect: false };
-          }
-        };
-
-        // Chart.js copies the scale defaults (tick, grid, border and title colours)
-        // into each chart's config when the chart is created, so new defaults alone
-        // never reach an existing chart's axes. Drop the copies that still hold the
-        // previous theme's colours; update() then copies the new ones in. Colours a
-        // chart set for itself are left alone.
-        const forgetThemeColors = (options, stale) => {
-          for (const [key, value] of Object.entries(options)) {
-            if (value && typeof value === 'object' && !Array.isArray(value)) {
-              forgetThemeColors(value, stale);
-            } else if (/color$/i.test(key) && stale.includes(value)) {
-              delete options[key];
-            }
-          }
-        };
-
-        const refresh = () => {
-          const stale = applied;
-          apply();
-          for (const chart of Object.values(Chart.instances)) {
-            forgetThemeColors(chart.config.options.scales || {}, stale);
-            chart.update('none');
-          }
-        };
-
-        apply();
-        new MutationObserver(refresh).observe(root, {
-          attributes: true,
-          attributeFilter: ['data-bs-theme', 'dir'],
-        });
-        // The web font may arrive after the first draw; redraw so labels use it.
-        document.fonts?.addEventListener('loadingdone', refresh);
-
-        // Helpers for the page's own chart code.
-        // eslint-disable-next-line unicorn/no-global-object-property-assignment
-        globalThis.lteChartTheme = { cssVar, alpha, areaFill, refresh };
-      })();
-    </script>
-    <!--end::Chart.js theme preset-->
-
-    <!-- Chart.js -->
-    <script>
-      // NOTICE!! DO NOT USE ANY OF THIS JAVASCRIPT
-      // IT'S ALL JUST JUNK FOR DEMO
-      // ++++++++++++++++++++++++++++++++++++++++++
-
-      const { areaFill } = globalThis.lteChartTheme;
-
-      new Chart(document.querySelector('#revenue-chart'), {
-        type: 'line',
-        data: {
-          labels: ["Jan '23", "Feb '23", "Mar '23", "Apr '23", "May '23", "Jun '23", "Jul '23"],
-          datasets: [
+        OverlayScrollbarsGlobal.OverlayScrollbars(
+            sidebarWrapper,
             {
-              label: 'Digital Goods',
-              data: [28, 48, 40, 19, 86, 27, 90],
-              borderColor: '#0d6efd',
-              backgroundColor: areaFill('#0d6efd'),
-              pointBackgroundColor: '#0d6efd',
-              fill: true,
-              tension: 0.4,
-            },
-            {
-              label: 'Electronics',
-              data: [65, 59, 80, 81, 56, 55, 40],
-              borderColor: '#20c997',
-              backgroundColor: areaFill('#20c997'),
-              pointBackgroundColor: '#20c997',
-              fill: true,
-              tension: 0.4,
-            },
-          ],
-        },
-        options: {
-          plugins: {
-            legend: {
-              display: false,
-            },
-            tooltip: {
-              callbacks: {
-                title: ([item]) =>
-                  `${new Date(2023, item.dataIndex).toLocaleString('en', { month: 'long' })} 2023`,
-              },
-            },
-          },
-          scales: {
-            y: {
-              beginAtZero: true,
-            },
-          },
-        },
-      });
-    </script>
+                scrollbars: {
+                    theme: 'os-theme-light',
+                    autoHide: 'leave',
+                    clickScroll: true
+                }
+            }
+        );
 
-    <!-- jsvectormap -->
-    <script
-      src="https://cdn.jsdelivr.net/npm/jsvectormap@1.7.0/dist/jsvectormap.min.js"
-      integrity="sha256-yjoBT8ZtgknE2gcA8yvWExzw8LsIAfj6/r/XAw889Qw="
-      crossorigin="anonymous"
-    ></script>
-    <script
-      src="https://cdn.jsdelivr.net/npm/jsvectormap@1.7.0/dist/maps/world.js"
-      integrity="sha256-3jwsIc9jvdlaTPxHelZqSxiVedrrJhV+jssQEAAiTt0="
-      crossorigin="anonymous"
-    ></script>
+    }
 
-    <!-- jsvectormap -->
-    <script>
-      // World map by jsVectorMap
-      new jsVectorMap({
-        selector: '#world-map',
-        map: 'world',
-      });
+});
+</script>
 
-      // Sparkline charts
-      const sparkline = (selector, data) =>
-        new Chart(document.querySelector(selector), {
-          type: 'line',
-          data: {
-            labels: data.map((value, index) => index + 1),
-            datasets: [
-              {
-                data,
-                borderColor: '#DCE6EC',
-                backgroundColor: 'rgba(220, 230, 236, 0.3)',
-                pointBackgroundColor: '#DCE6EC',
-                fill: true,
-              },
-            ],
-          },
-          options: {
-            layout: { padding: { top: 2 } },
-            plugins: {
-              legend: { display: false },
-              tooltip: {
-                displayColors: false,
-                callbacks: { title: () => '' },
-              },
-            },
-            scales: {
-              x: { display: false },
-              y: { display: false, min: 0 },
-            },
-          },
-        });
-
-      sparkline('#sparkline-1', [1000, 1200, 920, 927, 931, 1027, 819, 930, 1021]);
-      sparkline('#sparkline-2', [515, 519, 520, 522, 652, 810, 370, 627, 319, 630, 921]);
-      sparkline('#sparkline-3', [15, 19, 20, 22, 33, 27, 31, 27, 19, 30, 21]);
-    </script>
-    <!--end::Script-->
-  </body>
-  <!--end::Body-->
+</body>
 </html>

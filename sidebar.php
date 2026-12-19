@@ -74,6 +74,30 @@
                 </ul>
               </li>
               <li class="nav-item">
+                <a href="alat.php" class="nav-link">
+                  <i class="nav-icon bi bi-music-note-list"></i>
+                  <p>Alat</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="peminjaman.php" class="nav-link">
+                  <i class="nav-icon bi bi-door-open"></i>
+                  <p>Peminjaman</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="formPeminjaman.php" class="nav-link">
+                  <i class="nav-icon bi bi-file-earmark-break"></i>
+                  <p>Form Peminjaman</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href=".php" class="nav-link">
+                  <i class="nav-icon bi bi-pen"></i>
+                  <p>SOP Peminjaman</p>
+                </a>
+              </li>
+              <li class="nav-item">
                 <a href="logout.php" class="nav-link">
                   <i class="nav-icon bi bi-door-open"></i>
                   <p>Log Out</p>
