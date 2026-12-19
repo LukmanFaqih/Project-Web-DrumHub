@@ -9,14 +9,22 @@
     <!-- <h1>Demo Koneksi Database MySQL</h1> -->
     <?php
 
-    //Variabel
+        $db = require __DIR__ . '/config/database.php';
 
-    $conn = mysqli_connect ("localhost","root","", "db_drumbandku");
-    if ($conn) {
-        echo "OK";
-    } else {
-        echo "Server not connected";
-    }
+        try {
+            $koneksi = new PDO(
+                "pgsql:host={$db['host']};port={$db['port']};dbname={$db['dbname']};sslmode=require",
+                $db['user'],
+                $db['password'],
+                [
+                    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
+                ]
+            );
+
+        } catch (PDOException $e) {
+            die("Koneksi Supabase gagal: " . $e->getMessage());
+        }
     ?>
 </body>
 </html>
