@@ -4,35 +4,17 @@
           <!--begin::Brand Link-->
           <a href="./index.html" class="brand-link">
             <!--begin::Brand Image-->
-            <img
-              src="assets/img/AdminLTELogo.png"
-              alt="AdminLTE Logo"
-              class="brand-image opacity-75 shadow"
-            />
             <!--end::Brand Image-->
             <!--begin::Brand Text-->
-            <span class="brand-text fw-light">AdminLTE 4</span>
+            <b>
+            <span class="brand-text fw-light">DrumHub</span>
+            </b>
             <!--end::Brand Text-->
           </a>
           <!--end::Brand Link-->
         </div>
         <!--end::Sidebar Brand-->
         <!--begin::Sidebar Search-->
-        <div class="sidebar-search" role="search">
-          <label for="sidebar-search-input" class="visually-hidden">Filter menu</label>
-          <input
-            type="search"
-            id="sidebar-search-input"
-            class="form-control form-control-sm"
-            placeholder="Filter menu…"
-            autocomplete="off"
-            data-lte-toggle="sidebar-search"
-            data-lte-target="#navigation"
-          />
-          <p class="fs-7 text-secondary mt-2 mb-0" data-lte-search-empty role="status" hidden>
-            No matching pages.
-          </p>
-        </div>
         <!--end::Sidebar Search-->
         <!--begin::Sidebar Wrapper-->
         <div class="sidebar-wrapper">
@@ -64,15 +46,6 @@
                       <i class="nav-icon bi bi-people"></i>
                       <p>Profile</p>
                     </a>
-                  </li>
-                  <li class="nav-item">
-                    <a href="data.php" class="nav-link">
-                      <i class="nav-icon bi bi-circle"></i>
-                      <p>Data</p>
-                    </a>
-                  </li>
-                </ul>
-              </li>
               <li class="nav-item">
                 <a href="alat.php" class="nav-link">
                   <i class="nav-icon bi bi-music-note-list"></i>
@@ -92,17 +65,25 @@
                 </a>
               </li>
               <li class="nav-item">
-                <a href=".php" class="nav-link">
+                <a href="SOPPeminjaman.php" class="nav-link">
                   <i class="nav-icon bi bi-pen"></i>
                   <p>SOP Peminjaman</p>
                 </a>
               </li>
+                <li class="nav-item">
+              <a href="riwayatPeminjaman.php" class="nav-link">
+             <i class="nav-icon bi bi-clock-history"></i>
+            <p>Riwayat Peminjaman</p>
+            </a>
+            </li>
+            
               <li class="nav-item">
                 <a href="logout.php" class="nav-link">
                   <i class="nav-icon bi bi-door-open"></i>
                   <p>Log Out</p>
                 </a>
               </li>
+            
               <!-- <li class="nav-item">
                 <a href="./generate/theme.html" class="nav-link">
                   <i class="nav-icon bi bi-palette"></i>

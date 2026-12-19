@@ -16129,4 +16129,8 @@ fieldset legend {
   }
 }
 
+.text-justify {
+  text-align: justify !important;
+}
+
 /*# sourceMappingURL=adminlte.css.map */

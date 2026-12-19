@@ -64,7 +64,6 @@
                     <?php
                       echo $_SESSION['nama'];
                     ?>
-                    <small>Member since Nov. 2023</small>
                   </p>
                 </li>
                 <!--end::User Image-->

@@ -275,7 +275,7 @@ $namaPengguna = htmlspecialchars(
                         Selamat Datang, <?php echo $namaPengguna; ?>!
                     </h2>
 
-                    <p class="mt-2 mb-4">
+                    <p class="mt-2 mb-4 text-justify">
                         Selamat datang di DrumHub, sistem informasi
                         peminjaman dan pengelolaan alat drumband.
                         Temukan alat yang dibutuhkan dan lakukan
@@ -638,7 +638,7 @@ $namaPengguna = htmlspecialchars(
 
                             <div class="card-footer bg-transparent">
 
-                                <a href="sop.php"
+                                <a href="SOPPeminjaman.php"
                                    class="btn btn-outline-primary btn-sm w-100">
 
                                     <i class="bi bi-book me-1"></i>
